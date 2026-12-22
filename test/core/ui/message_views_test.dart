@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/core/error/failures.dart';
-import 'package:pokedex_app/core/ui/widgets/empty_view.dart';
-import 'package:pokedex_app/core/ui/widgets/error_view.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
+import 'package:pokedex_app/src/widgets/empty_view.dart';
+import 'package:pokedex_app/src/widgets/error_view.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';

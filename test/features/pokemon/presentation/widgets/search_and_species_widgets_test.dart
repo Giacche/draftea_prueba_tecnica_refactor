@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/core/error/failures.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_species.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/favorites_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_list_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_search_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_species_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/favorite_button.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_browser.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_list_view.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_results_grid.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/species_section.dart';
+import 'package:pokedex_app/src/features/pokemon/flow_state/favorites_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/widgets/species_section.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_list_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_search_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/widgets/pokemon_browser.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/widgets/pokemon_list_view.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/widgets/pokemon_results_grid.dart';
+import 'package:pokedex_app/src/features/pokemon/widgets/favorite_button.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
 
 import '../../../../helpers/fakes.dart';
 import '../../../../helpers/pokemon_mocks.dart';

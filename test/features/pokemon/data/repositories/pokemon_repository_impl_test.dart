@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pokedex_app/core/config/app_config.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
-import 'package:pokedex_app/core/error/failures.dart';
-import 'package:pokedex_app/core/observability/error_reporter.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_local_data_source.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_remote_data_source.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_detail_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_list_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/repositories/pokemon_repository_impl.dart';
+import 'package:pokedex_app/src/config/app_config.dart';
+import 'package:pokedex_app/src/config/observability/error_reporter.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
 
 import '../../../../helpers/pokemon_mocks.dart';
 

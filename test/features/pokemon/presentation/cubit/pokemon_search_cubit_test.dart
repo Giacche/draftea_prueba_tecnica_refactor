@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pokedex_app/core/error/failures.dart';
-import 'package:pokedex_app/core/error/result.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/fetched.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/features/pokemon/domain/usecases/get_downloaded_pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/usecases/get_pokemon_ids_by_type.dart';
 import 'package:pokedex_app/features/pokemon/domain/usecases/watch_favorites.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_search_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_search_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_search_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_search_state.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
+import 'package:pokedex_app/src/shared/error/result.dart';
 
 import '../../../../helpers/pokemon_mocks.dart';
 

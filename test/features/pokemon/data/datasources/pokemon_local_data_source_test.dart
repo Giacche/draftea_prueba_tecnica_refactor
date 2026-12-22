@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex_app/core/database/app_database.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_local_data_source.dart';
+import 'package:pokedex_app/src/config/database/app_database.dart';
 
 import '../../../../helpers/pokemon_mocks.dart';
 

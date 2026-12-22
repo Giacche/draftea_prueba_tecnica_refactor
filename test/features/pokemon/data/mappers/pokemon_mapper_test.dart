@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_detail_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_list_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/mappers/pokemon_mapper.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
 
 import '../../../../helpers/pokemon_mocks.dart';
 

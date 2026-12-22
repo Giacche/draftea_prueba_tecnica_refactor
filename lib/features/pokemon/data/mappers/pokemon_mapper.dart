@@ -1,9 +1,9 @@
-import 'package:pokedex_app/core/config/app_config.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_detail_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_list_dto.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
+import 'package:pokedex_app/src/config/app_config.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
 
 String spriteUrlFor(int id) => '${AppConfig.spriteBaseUrl}/$id.png';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex_app/features/pokemon/presentation/formatters.dart';
-import 'package:pokedex_app/l10n/gen/app_localizations_en.dart';
-import 'package:pokedex_app/l10n/gen/app_localizations_es.dart';
+import 'package:pokedex_app/src/features/pokemon/utils/formatters.dart';
+import 'package:pokedex_app/src/l10n/gen/app_localizations_en.dart';
+import 'package:pokedex_app/src/l10n/gen/app_localizations_es.dart';
 
 void main() {
   final en = AppLocalizationsEn();

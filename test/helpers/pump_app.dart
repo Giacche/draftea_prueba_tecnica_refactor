@@ -1,18 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/core/di/injection.dart';
-import 'package:pokedex_app/core/ui/theme/app_theme.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/favorites_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_detail_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_detail_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_list_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_search_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_search_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_species_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_species_state.dart';
-import 'package:pokedex_app/features/settings/presentation/theme_cubit.dart';
-import 'package:pokedex_app/l10n/l10n.dart';
+import 'package:pokedex_app/src/config/di/injection.dart';
+import 'package:pokedex_app/src/config/theme/app_theme.dart';
+import 'package:pokedex_app/src/features/pokemon/flow_state/favorites_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_detail_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_detail_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_list_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_search_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_search_state.dart';
+import 'package:pokedex_app/src/features/settings/screens/theme/cubit/theme_cubit.dart';
+import 'package:pokedex_app/src/l10n/l10n.dart';
 
 import 'fakes.dart';
 

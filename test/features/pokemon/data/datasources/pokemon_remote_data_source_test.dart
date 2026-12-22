@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_remote_data_source.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
 
 import '../../../../helpers/pokemon_mocks.dart';
 

@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/core/error/failures.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_detail.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_detail_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_detail_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_skeleton.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_view.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_detail_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_detail_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/widgets/pokemon_detail_skeleton.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/widgets/pokemon_detail_view.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
 
 import '../../../../helpers/fakes.dart';
 import '../../../../helpers/pokemon_mocks.dart';

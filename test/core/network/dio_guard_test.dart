@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
-import 'package:pokedex_app/core/network/dio_guard.dart';
+import 'package:pokedex_app/src/config/http_client/dio_guard.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
 
 DioException _dioError(DioExceptionType type, {int? status}) {
   final options = RequestOptions(path: '/x');

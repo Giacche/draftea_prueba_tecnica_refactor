@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:pokedex_app/core/config/app_config.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
+import 'package:pokedex_app/src/config/app_config.dart';
 
 class PokemonStat extends Equatable {
   const new({required this.name, required this.value});

@@ -1,5 +1,4 @@
 import 'package:injectable/injectable.dart';
-import 'package:pokedex_app/core/error/result.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_remote_data_source.dart';
 import 'package:pokedex_app/features/pokemon/data/mappers/species_mapper.dart';
 import 'package:pokedex_app/features/pokemon/data/mappers/type_mapper.dart';
@@ -7,6 +6,7 @@ import 'package:pokedex_app/features/pokemon/data/repositories/cached_resource.d
 import 'package:pokedex_app/features/pokemon/domain/entities/fetched.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_species.dart';
 import 'package:pokedex_app/features/pokemon/domain/pokemon_insights_repository.dart';
+import 'package:pokedex_app/src/shared/error/result.dart';
 
 @LazySingleton(as: PokemonInsightsRepository)
 class PokemonInsightsRepositoryImpl implements PokemonInsightsRepository {

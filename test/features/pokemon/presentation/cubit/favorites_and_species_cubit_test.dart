@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pokedex_app/core/error/failures.dart';
-import 'package:pokedex_app/core/error/result.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/fetched.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_species.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/features/pokemon/domain/usecases/get_pokemon_species.dart';
 import 'package:pokedex_app/features/pokemon/domain/usecases/toggle_favorite.dart';
 import 'package:pokedex_app/features/pokemon/domain/usecases/watch_favorites.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/favorites_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_species_cubit.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_species_state.dart';
+import 'package:pokedex_app/src/features/pokemon/flow_state/favorites_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_state.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
+import 'package:pokedex_app/src/shared/error/result.dart';
 
 import '../../../../helpers/pokemon_mocks.dart';
 

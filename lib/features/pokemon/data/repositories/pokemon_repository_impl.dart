@@ -2,12 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:pokedex_app/core/config/app_config.dart';
-import 'package:pokedex_app/core/error/exception_mapper.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
-import 'package:pokedex_app/core/error/failures.dart';
-import 'package:pokedex_app/core/error/result.dart';
-import 'package:pokedex_app/core/observability/error_reporter.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_local_data_source.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_remote_data_source.dart';
 import 'package:pokedex_app/features/pokemon/data/mappers/pokemon_mapper.dart';
@@ -16,6 +10,12 @@ import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_detail.dart
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_page.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/features/pokemon/domain/pokemon_repository.dart';
+import 'package:pokedex_app/src/config/app_config.dart';
+import 'package:pokedex_app/src/config/observability/error_reporter.dart';
+import 'package:pokedex_app/src/shared/error/exception_mapper.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
+import 'package:pokedex_app/src/shared/error/result.dart';
 
 /// Cache policy
 /// - Pages: network-first. A successful response is written through to the

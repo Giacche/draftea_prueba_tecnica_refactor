@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex_app/core/network/http_log_interceptor.dart';
+import 'package:pokedex_app/src/config/http_client/http_log_interceptor.dart';
 
 class _Adapter implements HttpClientAdapter {
   new(this.status, this.body);

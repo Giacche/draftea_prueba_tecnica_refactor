@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:pokedex_app/core/config/app_config.dart';
-import 'package:pokedex_app/core/error/exception_mapper.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
-import 'package:pokedex_app/core/error/failures.dart';
-import 'package:pokedex_app/core/error/result.dart';
-import 'package:pokedex_app/core/observability/error_reporter.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/json_cache_data_source.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/fetched.dart';
+import 'package:pokedex_app/src/config/app_config.dart';
+import 'package:pokedex_app/src/config/observability/error_reporter.dart';
+import 'package:pokedex_app/src/shared/error/exception_mapper.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
+import 'package:pokedex_app/src/shared/error/result.dart';
 
 /// Cache policy shared by every resource read whole: serve a fresh cached
 /// copy, otherwise go to the network and fall back to the stale copy when it

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:pokedex_app/core/config/app_config.dart';
+import 'package:pokedex_app/src/config/app_config.dart';
 
 /// Where a Pokémon sits in an evolution line, and what triggers the step.
 class EvolutionNode extends Equatable {

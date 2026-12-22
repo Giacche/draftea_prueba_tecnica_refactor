@@ -1,6 +1,6 @@
-import 'package:pokedex_app/core/error/result.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/fetched.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_species.dart';
+import 'package:pokedex_app/src/shared/error/result.dart';
 
 /// Read-only extras on top of the list and detail: species data and type
 /// membership for filtering.

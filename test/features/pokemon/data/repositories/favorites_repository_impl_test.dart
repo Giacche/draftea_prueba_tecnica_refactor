@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
-import 'package:pokedex_app/core/observability/error_reporter.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/favorites_local_data_source.dart';
 import 'package:pokedex_app/features/pokemon/data/repositories/favorites_repository_impl.dart';
+import 'package:pokedex_app/src/config/observability/error_reporter.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
 
 import '../../../../helpers/pokemon_mocks.dart';
 

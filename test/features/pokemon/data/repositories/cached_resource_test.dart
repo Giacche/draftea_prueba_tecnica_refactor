@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pokedex_app/core/config/app_config.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
-import 'package:pokedex_app/core/error/failures.dart';
-import 'package:pokedex_app/core/observability/error_reporter.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/json_cache_data_source.dart';
 import 'package:pokedex_app/features/pokemon/data/repositories/cached_resource.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/fetched.dart';
+import 'package:pokedex_app/src/config/app_config.dart';
+import 'package:pokedex_app/src/config/observability/error_reporter.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
+import 'package:pokedex_app/src/shared/error/failures.dart';
 
 class _MockCache extends Mock implements JsonCacheDataSource;
 

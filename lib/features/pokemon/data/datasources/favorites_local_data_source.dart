@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:pokedex_app/core/database/app_database.dart';
-import 'package:pokedex_app/core/error/exceptions.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
+import 'package:pokedex_app/src/config/database/app_database.dart';
+import 'package:pokedex_app/src/shared/error/exceptions.dart';
 
 /// Throws only `CacheException` on failure.
 abstract interface class FavoritesLocalDataSource {

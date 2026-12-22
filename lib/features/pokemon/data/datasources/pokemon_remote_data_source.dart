@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:pokedex_app/core/network/dio_guard.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/evolution_chain_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_detail_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_list_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/pokemon_species_dto.dart';
 import 'package:pokedex_app/features/pokemon/data/dtos/type_dto.dart';
+import 'package:pokedex_app/src/config/http_client/dio_guard.dart';
 
 /// Throws only `AppException` subtypes.
 abstract interface class PokemonRemoteDataSource {

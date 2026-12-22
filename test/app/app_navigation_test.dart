@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/app/app.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_detail_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/cubit/pokemon_list_state.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_content.dart';
-import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_list_view.dart';
+import 'package:pokedex_app/src/config/app/app.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_detail_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/widgets/pokemon_detail_content.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_list_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/widgets/pokemon_list_view.dart';
 
 import '../helpers/fakes.dart';
 import '../helpers/pokemon_mocks.dart';
