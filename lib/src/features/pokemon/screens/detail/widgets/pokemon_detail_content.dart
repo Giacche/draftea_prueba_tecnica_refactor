@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex_app/src/config/theme/app_colors.dart';
 import 'package:pokedex_app/src/config/theme/app_radius.dart';
 import 'package:pokedex_app/src/config/theme/app_spacing.dart';
 import 'package:pokedex_app/src/config/theme/app_theme.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/models/pokemon_detail_model.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/detail/widgets/species_section.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/detail/widgets/stat_bar.dart';
 import 'package:pokedex_app/src/features/pokemon/utils/formatters.dart';
@@ -22,7 +22,7 @@ class PokemonDetailContent extends StatelessWidget {
   static const _sideBySideMinWidth = 600.0;
   static const _maxContentWidth = 1100.0;
 
-  final PokemonDetail detail;
+  final PokemonDetailModel detail;
 
   /// Shows a top bar with a back button inside the header when set.
   final VoidCallback? onBack;
@@ -117,7 +117,7 @@ class _Hero extends StatelessWidget {
   /// The side panel never squeezes the image below this height; it scrolls.
   static const _minImageHeight = 180.0;
 
-  final PokemonDetail detail;
+  final PokemonDetailModel detail;
   final Color color;
   final bool compact;
   final double topInset;
@@ -265,7 +265,7 @@ class _Hero extends StatelessWidget {
 class _Body extends StatelessWidget {
   const new({required this.detail});
 
-  final PokemonDetail detail;
+  final PokemonDetailModel detail;
 
   @override
   Widget build(BuildContext context) {

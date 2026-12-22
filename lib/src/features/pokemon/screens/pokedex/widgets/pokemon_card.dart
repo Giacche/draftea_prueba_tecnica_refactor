@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/src/config/theme/app_radius.dart';
 import 'package:pokedex_app/src/config/theme/app_spacing.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/features/pokemon/utils/formatters.dart';
 import 'package:pokedex_app/src/features/pokemon/widgets/favorite_button.dart';
 import 'package:pokedex_app/src/features/pokemon/widgets/pokemon_image.dart';
@@ -18,7 +18,7 @@ class PokemonCard extends StatefulWidget {
     super.key,
   });
 
-  final PokemonSummary pokemon;
+  final PokemonSummaryModel pokemon;
   final VoidCallback onTap;
   final bool isSelected;
 
@@ -128,7 +128,7 @@ class _CardBody extends StatelessWidget {
     required this.foreground,
   });
 
-  final PokemonSummary pokemon;
+  final PokemonSummaryModel pokemon;
   final String name;
   final Color foreground;
 

@@ -1,27 +1,62 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
+import 'package:equatable/equatable.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/shared/error/failures.dart';
-
-part 'pokemon_search_state.freezed.dart';
 
 enum PokemonSearchStatus { idle, loading, ready, failure }
 
-@freezed
-abstract class PokemonSearchState with _$PokemonSearchState {
-  const factory({
-    @Default('') String query,
-    String? type,
-    @Default(false) bool favoritesOnly,
-    @Default(PokemonSearchStatus.idle) PokemonSearchStatus status,
-    @Default([]) List<PokemonSummary> results,
-    @Default(false) bool isFromCache,
-    Failure? failure,
-  }) = _PokemonSearchState;
+const _keep = Object();
 
-  // freezed needs the private constructor spelled with the class name.
-  // ignore: unnecessary_type_name_in_constructor
-  const PokemonSearchState._();
+class PokemonSearchState extends Equatable {
+  const new({
+    this.query = '',
+    this.type,
+    this.favoritesOnly = false,
+    this.status = PokemonSearchStatus.idle,
+    this.results = const [],
+    this.isFromCache = false,
+    this.failure,
+  });
+
+  final String query;
+  final String? type;
+  final bool favoritesOnly;
+  final PokemonSearchStatus status;
+  final List<PokemonSummaryModel> results;
+  final bool isFromCache;
+  final Failure? failure;
 
   /// When false the screen shows the regular paginated list.
   bool get isActive => query.trim().isNotEmpty || type != null || favoritesOnly;
+
+  /// Passing `null` to [type] or [failure] clears it; omitting it keeps it.
+  PokemonSearchState copyWith({
+    String? query,
+    Object? type = _keep,
+    bool? favoritesOnly,
+    PokemonSearchStatus? status,
+    List<PokemonSummaryModel>? results,
+    bool? isFromCache,
+    Object? failure = _keep,
+  }) {
+    return PokemonSearchState(
+      query: query ?? this.query,
+      type: identical(type, _keep) ? this.type : type as String?,
+      favoritesOnly: favoritesOnly ?? this.favoritesOnly,
+      status: status ?? this.status,
+      results: results ?? this.results,
+      isFromCache: isFromCache ?? this.isFromCache,
+      failure: identical(failure, _keep) ? this.failure : failure as Failure?,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    query,
+    type,
+    favoritesOnly,
+    status,
+    results,
+    isFromCache,
+    failure,
+  ];
 }

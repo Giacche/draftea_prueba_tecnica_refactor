@@ -3,12 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
-import 'package:pokedex_app/features/pokemon/domain/pokemon_filter.dart';
-import 'package:pokedex_app/features/pokemon/domain/usecases/get_downloaded_pokemon.dart';
-import 'package:pokedex_app/features/pokemon/domain/usecases/get_pokemon_ids_by_type.dart';
-import 'package:pokedex_app/features/pokemon/domain/usecases/watch_favorites.dart';
+import 'package:pokedex_app/src/features/pokemon/flow_state/favorites_use_case.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_search_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/models/pokemon_filter.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/use_case/pokedex_use_case.dart';
 import 'package:pokedex_app/src/shared/error/failures.dart';
 
 /// Search by name or number plus type and favorites filters. It only looks at
@@ -16,20 +15,18 @@ import 'package:pokedex_app/src/shared/error/failures.dart';
 /// it is instant and works offline. Typing is debounced.
 @lazySingleton
 class PokemonSearchCubit extends Cubit<PokemonSearchState> {
-  new(this._getDownloaded, this._getIdsByType, this._watchFavorites)
-    : super(const PokemonSearchState()) {
-    _subscription = _watchFavorites().listen((items) {
-      _favorites = items;
+  new(this._useCase, this._favorites) : super(const PokemonSearchState()) {
+    _subscription = _favorites.watch().listen((items) {
+      _favoriteItems = items;
       if (state.favoritesOnly) unawaited(_recompute());
     });
   }
 
-  final GetDownloadedPokemon _getDownloaded;
-  final GetPokemonIdsByType _getIdsByType;
-  final WatchFavorites _watchFavorites;
-  late final StreamSubscription<List<PokemonSummary>> _subscription;
+  final PokedexUseCase _useCase;
+  final FavoritesUseCase _favorites;
+  late final StreamSubscription<List<PokemonSummaryModel>> _subscription;
 
-  var _favorites = <PokemonSummary>[];
+  var _favoriteItems = <PokemonSummaryModel>[];
   final _typeIds = <String, Set<int>>{};
   final _typesFromCache = <String>{};
   Timer? _debounce;
@@ -100,9 +97,9 @@ class PokemonSearchCubit extends Cubit<PokemonSearchState> {
       if (failure != null) return _fail(failure);
     }
 
-    var source = _favorites;
+    var source = _favoriteItems;
     if (!state.favoritesOnly) {
-      final downloaded = await _getDownloaded();
+      final downloaded = await _useCase.getDownloaded();
       if (generation != _generation) return;
       final items = downloaded.valueOrNull;
       if (items == null) return _fail(downloaded.failureOrNull!);
@@ -124,7 +121,7 @@ class PokemonSearchCubit extends Cubit<PokemonSearchState> {
   }
 
   Future<Failure?> _loadType(String type) async {
-    final result = await _getIdsByType(type);
+    final result = await _useCase.getIdsByType(type);
     final fetched = result.valueOrNull;
     if (fetched == null) return result.failureOrNull;
     _typeIds[type] = fetched.data;

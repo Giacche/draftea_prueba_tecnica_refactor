@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/src/config/theme/app_spacing.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/pokedex/widgets/pokemon_card.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/pokedex/widgets/pokemon_grid.dart';
 
@@ -13,7 +13,7 @@ class PokemonResultsGrid extends StatelessWidget {
     super.key,
   });
 
-  final List<PokemonSummary> items;
+  final List<PokemonSummaryModel> items;
   final ValueChanged<int> onSelect;
   final int? selectedId;
 

@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
-import 'package:pokedex_app/features/pokemon/domain/usecases/get_pokemon_page.dart';
 import 'package:pokedex_app/src/config/app_config.dart';
 import 'package:pokedex_app/src/config/http_client/connectivity_service.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/pokedex/cubit/pokemon_list_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/use_case/pokedex_use_case.dart';
 
 @lazySingleton
 class PokemonListCubit extends Cubit<PokemonListState> {
-  new(this._getPage, ConnectivityService connectivity)
+  new(this._useCase, ConnectivityService connectivity)
     : _minRefresh = AppConfig.minRefreshDuration,
       super(const PokemonListState()) {
     _watchConnection(connectivity);
@@ -19,14 +19,14 @@ class PokemonListCubit extends Cubit<PokemonListState> {
 
   @visibleForTesting
   new withMinRefresh(
-    this._getPage,
+    this._useCase,
     ConnectivityService connectivity,
     this._minRefresh,
   ) : super(const PokemonListState()) {
     _watchConnection(connectivity);
   }
 
-  final GetPokemonPage _getPage;
+  final PokedexUseCase _useCase;
   StreamSubscription<bool>? _connection;
 
   /// A refresh keeps its loading state at least this long, otherwise a fast
@@ -68,7 +68,7 @@ class PokemonListCubit extends Cubit<PokemonListState> {
   Future<void> _revalidate({required int upTo}) async {
     if (_busy || upTo <= 0) return;
     _busy = true;
-    final fresh = <PokemonSummary>[];
+    final fresh = <PokemonSummaryModel>[];
     var hasMore = true;
     var complete = true;
     for (
@@ -76,7 +76,7 @@ class PokemonListCubit extends Cubit<PokemonListState> {
       offset < upTo && hasMore;
       offset += AppConfig.pageSize
     ) {
-      final fetched = (await _getPage(
+      final fetched = (await _useCase.getPage(
         offset: offset,
         limit: AppConfig.pageSize,
       )).valueOrNull;
@@ -124,7 +124,7 @@ class PokemonListCubit extends Cubit<PokemonListState> {
     _busy = true;
     _emit(state.copyWith(isRefreshing: true, refreshFailure: null));
     final stopwatch = Stopwatch()..start();
-    final result = await _getPage(offset: 0, limit: AppConfig.pageSize);
+    final result = await _useCase.getPage(offset: 0, limit: AppConfig.pageSize);
     final remaining = _minRefresh - stopwatch.elapsed;
     if (remaining > Duration.zero) await Future<void>.delayed(remaining);
     _busy = false;
@@ -149,7 +149,7 @@ class PokemonListCubit extends Cubit<PokemonListState> {
 
     _busy = true;
     _emit(state.copyWith(isLoadingMore: true, loadMoreFailure: null));
-    final result = await _getPage(
+    final result = await _useCase.getPage(
       offset: state.items.length,
       limit: AppConfig.pageSize,
     );
@@ -175,7 +175,7 @@ class PokemonListCubit extends Cubit<PokemonListState> {
     if (_busy) return;
     _busy = true;
     _emit(const PokemonListState(status: PokemonListStatus.loading));
-    final result = await _getPage(offset: 0, limit: AppConfig.pageSize);
+    final result = await _useCase.getPage(offset: 0, limit: AppConfig.pageSize);
     _busy = false;
 
     result.when(
@@ -194,9 +194,9 @@ class PokemonListCubit extends Cubit<PokemonListState> {
   }
 
   /// Appends [incoming] skipping ids that are already present.
-  List<PokemonSummary> _merge(
-    List<PokemonSummary> current,
-    List<PokemonSummary> incoming,
+  List<PokemonSummaryModel> _merge(
+    List<PokemonSummaryModel> current,
+    List<PokemonSummaryModel> incoming,
   ) {
     final ids = current.map((e) => e.id).toSet();
     return [...current, ...incoming.where((e) => !ids.contains(e.id))];

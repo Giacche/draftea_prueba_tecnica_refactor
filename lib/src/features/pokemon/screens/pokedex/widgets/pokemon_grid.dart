@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/src/config/theme/app_spacing.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/pokedex/widgets/pokemon_card.dart';
 import 'package:pokedex_app/src/l10n/l10n.dart';
 
@@ -26,7 +26,7 @@ class PokemonGrid extends StatefulWidget {
     super.key,
   });
 
-  final List<PokemonSummary> items;
+  final List<PokemonSummaryModel> items;
   final bool hasMore;
   final bool isLoadingMore;
   final bool loadMoreFailed;

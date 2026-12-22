@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex_app/src/config/theme/app_colors.dart';
 import 'package:pokedex_app/src/config/theme/app_spacing.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/models/pokemon_stat_model.dart';
 import 'package:pokedex_app/src/features/pokemon/utils/formatters.dart';
 import 'package:pokedex_app/src/l10n/l10n.dart';
 
@@ -11,7 +11,7 @@ class StatBar extends StatelessWidget {
   /// Reference value for a full bar. Few base stats go above it.
   static const maxValue = 200;
 
-  final PokemonStat stat;
+  final PokemonStatModel stat;
 
   @override
   Widget build(BuildContext context) {

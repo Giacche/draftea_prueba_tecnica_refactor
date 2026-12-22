@@ -1,17 +1,37 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_species.dart';
+import 'package:equatable/equatable.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/models/pokemon_species_model.dart';
 import 'package:pokedex_app/src/shared/error/failures.dart';
 
-part 'pokemon_species_state.freezed.dart';
+sealed class PokemonSpeciesState extends Equatable {
+  const new();
 
-@freezed
-sealed class PokemonSpeciesState with _$PokemonSpeciesState {
   const factory loading() = PokemonSpeciesLoading;
 
-  const factory success({
-    required PokemonSpecies species,
-    @Default(false) bool isFromCache,
-  }) = PokemonSpeciesSuccess;
-
   const factory failure(Failure failure) = PokemonSpeciesFailure;
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class PokemonSpeciesLoading extends PokemonSpeciesState {
+  const new();
+}
+
+final class PokemonSpeciesSuccess extends PokemonSpeciesState {
+  const new({required this.species, this.isFromCache = false});
+
+  final PokemonSpeciesModel species;
+  final bool isFromCache;
+
+  @override
+  List<Object?> get props => [species, isFromCache];
+}
+
+final class PokemonSpeciesFailure extends PokemonSpeciesState {
+  const new(this.failure);
+
+  final Failure failure;
+
+  @override
+  List<Object?> get props => [failure];
 }

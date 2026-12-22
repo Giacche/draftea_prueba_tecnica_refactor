@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/src/features/pokemon/flow_state/favorites_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/l10n/l10n.dart';
 
 /// Heart that reflects and toggles whether [pokemon] is a favorite.
@@ -13,7 +13,7 @@ class FavoriteButton extends StatelessWidget {
     super.key,
   });
 
-  final PokemonSummary pokemon;
+  final PokemonSummaryModel pokemon;
   final Color color;
   final double size;
 

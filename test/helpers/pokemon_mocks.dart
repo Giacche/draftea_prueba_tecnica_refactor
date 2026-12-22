@@ -1,20 +1,21 @@
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_detail.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_page.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/models/pokemon_detail_model.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/models/pokemon_stat_model.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/pokedex/models/pokemon_page_model.dart';
 
-const pikachuSummary = PokemonSummary(
+const pikachuSummary = PokemonSummaryModel(
   id: 25,
   name: 'pikachu',
   imageUrl: 'https://img.test/25.png',
 );
 
-const bulbasaurSummary = PokemonSummary(
+const bulbasaurSummary = PokemonSummaryModel(
   id: 1,
   name: 'bulbasaur',
   imageUrl: 'https://img.test/1.png',
 );
 
-const pikachuDetail = PokemonDetail(
+const pikachuDetail = PokemonDetailModel(
   id: 25,
   name: 'pikachu',
   imageUrl: 'https://img.test/25.png',
@@ -22,23 +23,25 @@ const pikachuDetail = PokemonDetail(
   weightHg: 60,
   types: ['electric'],
   stats: [
-    PokemonStat(name: 'hp', value: 35),
-    PokemonStat(name: 'attack', value: 55),
+    PokemonStatModel(name: 'hp', value: 35),
+    PokemonStatModel(name: 'attack', value: 55),
   ],
   abilities: ['static', 'lightning-rod'],
 );
 
-List<PokemonSummary> summaries(int from, int count) => [
+List<PokemonSummaryModel> summaries(int from, int count) => [
   for (var i = 0; i < count; i++)
-    PokemonSummary(
+    PokemonSummaryModel(
       id: from + i,
       name: 'pokemon-${from + i}',
       imageUrl: 'https://img.test/${from + i}.png',
     ),
 ];
 
-PokemonPage pageOf(List<PokemonSummary> items, {bool hasMore = true}) =>
-    PokemonPage(items: items, hasMore: hasMore, totalCount: 1000);
+PokemonPageModel pageOf(
+  List<PokemonSummaryModel> items, {
+  bool hasMore = true,
+}) => PokemonPageModel(items: items, hasMore: hasMore, totalCount: 1000);
 
 const listJson = <String, dynamic>{
   'count': 1302,
@@ -176,5 +179,21 @@ const typeJson = <String, dynamic>{
         'url': 'https://pokeapi.co/api/v2/pokemon/10199/',
       },
     },
+  ],
+};
+
+/// A list page the way the API returns it, for the window starting at [from].
+Map<String, dynamic> pageJson(
+  int from,
+  int count, {
+  int total = 100,
+  bool hasNext = true,
+}) => {
+  'count': total,
+  'next': hasNext ? 'https://pokeapi.co/api/v2/pokemon?offset=x' : null,
+  'previous': null,
+  'results': [
+    for (var i = from; i < from + count; i++)
+      {'name': 'pokemon-$i', 'url': 'https://pokeapi.co/api/v2/pokemon/$i/'},
   ],
 };

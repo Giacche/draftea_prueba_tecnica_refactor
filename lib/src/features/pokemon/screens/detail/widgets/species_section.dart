@@ -1,11 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_species.dart';
 import 'package:pokedex_app/src/config/theme/app_radius.dart';
 import 'package:pokedex_app/src/config/theme/app_spacing.dart';
 import 'package:pokedex_app/src/features/pokemon/navigation/pokemon_navigation.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_cubit.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_state.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/models/evolution_node_model.dart';
+import 'package:pokedex_app/src/features/pokemon/screens/detail/models/pokemon_species_model.dart';
 import 'package:pokedex_app/src/features/pokemon/utils/formatters.dart';
 import 'package:pokedex_app/src/features/pokemon/widgets/pokemon_image.dart';
 import 'package:pokedex_app/src/l10n/l10n.dart';
@@ -39,7 +40,7 @@ class SpeciesIntro extends StatelessWidget {
 class _IntroContent extends StatelessWidget {
   const new({required this.species});
 
-  final PokemonSpecies species;
+  final PokemonSpeciesModel species;
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +231,7 @@ class _Branch extends StatelessWidget {
   /// Lines with more branches than this (Eevee) become a wrapped grid.
   static const _fanOutThreshold = 3;
 
-  final EvolutionNode node;
+  final EvolutionNodeModel node;
   final int currentId;
 
   @override
@@ -287,7 +288,7 @@ class _Branch extends StatelessWidget {
 class _EvolutionMon extends StatelessWidget {
   const new({required this.node, required this.isCurrent});
 
-  final EvolutionNode node;
+  final EvolutionNodeModel node;
   final bool isCurrent;
 
   @override
@@ -344,7 +345,7 @@ class _EvolutionMon extends StatelessWidget {
   }
 }
 
-String? _triggerText(BuildContext context, EvolutionNode node) {
+String? _triggerText(BuildContext context, EvolutionNodeModel node) {
   final level = node.minLevel;
   final item = node.item;
   if (level != null) return context.l10n.levelShort(level);
@@ -354,7 +355,7 @@ String? _triggerText(BuildContext context, EvolutionNode node) {
 class _Arrow extends StatelessWidget {
   const new({required this.node});
 
-  final EvolutionNode node;
+  final EvolutionNodeModel node;
 
   @override
   Widget build(BuildContext context) {
@@ -380,7 +381,7 @@ class _Arrow extends StatelessWidget {
 class _TriggerLabel extends StatelessWidget {
   const new({required this.node});
 
-  final EvolutionNode node;
+  final EvolutionNodeModel node;
 
   @override
   Widget build(BuildContext context) {

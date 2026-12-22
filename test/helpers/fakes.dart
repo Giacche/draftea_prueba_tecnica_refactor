@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_summary.dart';
 import 'package:pokedex_app/src/features/pokemon/flow_state/favorites_cubit.dart';
+import 'package:pokedex_app/src/features/pokemon/models/pokemon_summary_model.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_detail_cubit.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_detail_state.dart';
 import 'package:pokedex_app/src/features/pokemon/screens/detail/cubit/pokemon_species_cubit.dart';
@@ -46,10 +46,11 @@ class FakeFavoritesCubit extends Cubit<FavoritesState>
     implements FavoritesCubit {
   new([super.initialState = const FavoritesState()]);
 
-  final toggled = <PokemonSummary>[];
+  final toggled = <PokemonSummaryModel>[];
 
   @override
-  Future<void> toggle(PokemonSummary pokemon) async => toggled.add(pokemon);
+  Future<void> toggle(PokemonSummaryModel pokemon) async =>
+      toggled.add(pokemon);
 }
 
 class FakePokemonSearchCubit extends Cubit<PokemonSearchState>
