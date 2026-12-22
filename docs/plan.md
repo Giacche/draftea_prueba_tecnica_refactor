@@ -9,9 +9,9 @@ Estado: todas las fases implementadas (ver README para el resultado final).
 | Tema | Decisión |
 |---|---|
 | Estado | `flutter_bloc` Cubit como ViewModel (MVVM) |
-| Arquitectura | Feature-first + Clean Architecture (presentation → domain ← data) |
+| Arquitectura | Feature-first por pantalla: View → Cubit → UseCase (abstracta) → Repository (la implementa) → Dio / Drift |
 | Persistencia | Drift (SQLite; web vía wasm con `drift_flutter`) |
-| DI / codegen | `get_it` + `injectable` + `freezed` + `json_serializable` |
+| DI / codegen | `get_it` + `injectable` + `json_serializable` + `equatable` |
 | HTTP | `dio` |
 | Navegación | `go_router` (`/`, `/pokemon/:id`; URLs profundas en web) |
 | Idioma | Código y commits en inglés, README en español; l10n `en`/`es` con `gen-l10n` |
@@ -23,8 +23,8 @@ Otras dependencias: `cached_network_image`, `connectivity_plus` (solo recuperaci
 ## 2. Principios de diseño
 
 - Flujo por capas, dependencias solo hacia abajo: `Page/Widget → Cubit → UseCase → Repository (abstract) → RepositoryImpl → RemoteDS | LocalDS`.
-- `domain` en Dart puro (sin Flutter, Dio ni Drift).
-- Estado inmutable (`freezed`), sin `setState` (salvo controllers con `dispose`), sin lógica en widgets.
+- El caso de uso es abstracto y lo implementa el repositorio, que es el único que conoce Dio y Drift.
+- Estado inmutable (`Equatable`), sin `setState` (salvo controllers con `dispose`), sin lógica en widgets.
 - Siempre loading / error / empty, con skeleton en pantallas que cargan datos.
 - Cero strings, colores o spacing hardcodeados: l10n + tokens de tema.
 - Errores tipados y reportados; nunca `catch (_)` mudo.
@@ -43,40 +43,34 @@ Otras dependencias: `cached_network_image`, `connectivity_plus` (solo recuperaci
 
 ```
 lib/
-  main.dart / bootstrap.dart
-  app/            app.dart, router.dart
-  core/
-    config/       app_config.dart (dart-define con defaults)
-    di/           injection.dart (+ .config.dart)
-    network/      dio_client.dart
-    error/        exceptions.dart (sealed AppException, solo data),
-                  failures.dart (sealed Failure), result.dart (sealed Result<T>)
-    database/     app_database.dart (Drift) + conexión native/web
-    observability/ app_bloc_observer.dart, error_reporter.dart
-    ui/
-      theme/      app_colors.dart (+ ThemeExtension colores por tipo), app_typography.dart,
-                  app_spacing.dart, app_radius.dart, app_theme.dart (light/dark)
-      breakpoints.dart, responsive_builder.dart
-      widgets/    error_view, empty_view, loading, offline_banner
-  features/pokemon/
-    domain/       entities (PokemonSummary, PokemonDetail), pokemon_repository.dart,
-                  usecases (GetPokemonPage, GetPokemonDetail)
-    data/         datasources (remote Dio, local Drift DAO), dtos (freezed + json),
-                  mappers, repositories/pokemon_repository_impl.dart
-    presentation/ cubit (list, detail + states), pages, widgets
-test/             espejo de lib/ + helpers/
+  main.dart
+  src/
+    config/       app/ (MaterialApp.router), database/ (Drift), di/, http_client/ (ApiClient),
+                  observability/, router/, theme/, app_config.dart, bootstrap.dart
+    features/
+      pokemon/
+        flow_state/   favoritos (compartido entre pantallas)
+        navigation/   rutas de la feature
+        models/ utils/ widgets/   lo que usan varias pantallas
+        screens/{pokedex,detail}/
+          models/ cubit/ use_case/ repository/ view/ widgets/
+      settings/screens/theme/
+    l10n/         ARB en / es
+    shared/       error/ (Failure, Result), cache/ (CachedResource), models/ (Fetched)
+    utils/        breakpoints, paleta desde imagen
+    widgets/      error_view, empty_view, skeleton, offline_banner
+test/             espejo de lib/src + helpers/
 ```
 
 ### Estado (Cubit)
 - `PokemonListState`: `status {initial, loading, success, failure}`, `items`, `hasMore`, `isLoadingMore`, `loadMoreFailure?`, `failure?`, `isFromCache`. Un único estado con `copyWith` (fallar `loadMore` no pierde la lista).
-- `PokemonDetailState`: `loading | success(detail, isFromCache) | failure(Failure)`.
+- `PokemonDetailState`: `sealed` con `loading | success(detail, isFromCache) | failure(Failure)`.
 - Guardas contra requests duplicados, `refresh()`, `retry()`, chequeo `isClosed` antes de `emit`.
 
 ### Errores
-1. **Excepciones (solo data)**: `sealed AppException` → `NetworkException`, `ServerException(statusCode)`, `NotFoundException`, `CacheException`, `ParsingException`. Datasources lanzan solo estas; `DioException` se convierte ahí.
-2. **Failures (domain/presentation)**: `sealed Failure` → `NetworkFailure`, `ServerFailure`, `NotFoundFailure`, `CacheFailure`, `UnknownFailure`.
+`sealed Failure` → `NetworkFailure`, `ServerFailure`, `NotFoundFailure`, `CacheFailure`, `UnknownFailure`, siempre dentro de un `Result<T>`.
 
-`RepositoryImpl` es el único con `try/catch`: mapea `AppException` → `Failure`, aplica la política de caché y devuelve `Result<T>`. Catch genérico final → `UnknownFailure` reportando error + stacktrace. La UI mapea `Failure` con `switch` exhaustivo.
+`ApiClient` nunca lanza: convierte `DioException` y los errores de parseo en un `Failure` y los reporta. El repositorio es el único con `try/catch` sobre Drift, aplica la política de caché y devuelve `Result<T>`; el catch genérico reporta error + stacktrace. La UI mapea `Failure` con `switch` exhaustivo.
 
 ### Observabilidad
 `AppBlocObserver`, `ErrorReporter` abstracto (impl con `dart:developer`; el repository reporta `'Pokemon - List'`, `'Pokemon - Detail'`), `FlutterError.onError` y `PlatformDispatcher.instance.onError` en `bootstrap()`.
@@ -122,6 +116,7 @@ Política (network-first, write-through):
 - [x] **7 Tests restantes + CI** — widget tests (400/800/1280 px), GitHub Actions (`analyze`, `test`, `build web`).
 - [x] **8 README** + capturas + limpieza.
 - [x] **9 Diferenciales** — especie y cadena evolutiva, búsqueda local sobre lo ya descargado con debounce, filtro por tipo, favoritos en Drift, rediseño de UI.
+- [x] **10 Refactor a estructura por pantalla** — `lib/src` con `screens/{screen}/{models,cubit,use_case,repository,view,widgets}`, caso de uso abstracto implementado por el repositorio, modelos `json_serializable` y estados `Equatable`; tests migrados (repositorios contra Drift en memoria y un adapter HTTP falso).
 
 Si aprieta el tiempo se recorta en este orden: master-detail, skeletons, tema oscuro, CI. Nunca los tests de repository/cubit ni el offline.
 
@@ -141,6 +136,7 @@ Rama `feature/pokedex` desde `develop`, PR a `main`. Conventional Commits (`feat
 - `flutter build web` y build Android debug OK.
 
 ## 12. Desviaciones respecto del plan original
+- Se eliminaron las capas `domain`/`data` separadas, los DTOs, los mappers y `freezed`: ver la fase 10.
 - Sin `bloc_test`: los cubits se testean con `mocktail` y expectativas sobre el stream.
 - Stack final: Flutter 3.50.3 / Dart 3.14.3 (fvm). Se migró de `package:flutter/material.dart` a `material_ui` (deprecación de la 3.50) y se actualizaron Gradle 9.5 / AGP 9.3.1 / Kotlin 2.4.
 - `connectivity_plus` solo como pista: el estado offline sigue saliendo del resultado del request y el plugin únicamente dispara el reintento del listado al volver la conexión.

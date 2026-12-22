@@ -3,7 +3,7 @@
 App Flutter (iOS/Android/Web) sobre PokéAPI. Spec: `docs/specs.md`. Plan por fases: `docs/plan.md`. Reglas de código: `docs/golden-rules.md`.
 
 ## Reglas
-- Seguir `docs/golden-rules.md` y la arquitectura de `docs/plan.md` (Cubit como ViewModel, Clean Architecture feature-first, Drift, get_it/injectable, freezed).
+- Seguir `docs/golden-rules.md` y la arquitectura de `docs/plan.md` (Cubit como ViewModel, feature-first por pantalla con el caso de uso abstracto implementado por el repositorio, Drift, get_it/injectable, json_serializable + Equatable).
 - Código, comentarios y commits en inglés; README en español.
 - Comentarios solo cuando el código no puede explicar el porqué, una línea.
 - Nunca mencionar en código, comentarios, docs, README, commits ni PRs ningún otro repositorio ni proyecto externo como referencia.

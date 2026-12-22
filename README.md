@@ -8,7 +8,7 @@
 ![Dart](https://img.shields.io/badge/Dart-3.14.3-0175C2?logo=dart&logoColor=white)
 ![State](https://img.shields.io/badge/estado-Cubit-5C6BC0)
 ![DB](<https://img.shields.io/badge/offline-Drift%20(SQLite)-003B57?logo=sqlite&logoColor=white>)
-![Tests](https://img.shields.io/badge/tests-192%20passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-183%20passing-2E7D32)
 ![Lint](https://img.shields.io/badge/lint-very__good__analysis-1E88E5)
 
 <img src="docs/screenshots/android-list-light.png" width="23%" alt="Listado en modo claro" />
@@ -51,7 +51,7 @@ El foco está puesto en el criterio de ingeniería más que en la cantidad de pa
 >
 > La consigna pedía un listado paginado, un detalle y soporte offline. Esa base está resuelta y es lo primero que hay que mirar. Después sumé búsqueda, filtros, favoritos, especie con cadena evolutiva, color dinámico y selector de tema por tres motivos:
 >
-> 1. **Poner a prueba la arquitectura.** Una estructura por capas se justifica cuando absorbe cambios. Cada extra entró con las mismas piezas (caso de uso, repositorio, datasource, Cubit) sin tocar lo anterior, y es la mejor evidencia de que escala.
+> 1. **Poner a prueba la arquitectura.** Una estructura por capas se justifica cuando absorbe cambios. Cada extra entró con las mismas piezas (caso de uso, repositorio, Cubit) sin tocar lo anterior, y es la mejor evidencia de que escala.
 > 2. **Cubrir los casos que aparecen en una app real.** Búsqueda y favoritos obligan a pensar datos propios del usuario frente a caché regenerable, y la cadena evolutiva obliga a combinar varios endpoints con fallos parciales. Son decisiones que un listado simple no toca.
 > 3. **Mostrar criterio de producto.** Un Pokédex que solo lista se siente incompleto: poder encontrar un Pokémon, guardarlo y navegar a sus evoluciones es lo que haría el usuario enseguida.
 >
@@ -116,7 +116,7 @@ flutter build web --release       # build de producción para web
 flutter build apk --release       # APK
 ```
 
-El código generado (`*.g.dart`, `*.freezed.dart`, `injection.config.dart`, l10n) **está versionado**, así que se puede correr directo. Para regenerarlo:
+El código generado (`*.g.dart`, `injection.config.dart`, l10n) **está versionado**, así que se puede correr directo. Para regenerarlo:
 
 | Comando        | Qué hace                             |
 | -------------- | ------------------------------------ |
@@ -173,41 +173,35 @@ Drift en web usa `web/sqlite3.wasm` y `web/drift_worker.js`, versionados junto a
 
 ## 🏗️ Arquitectura
 
-**Feature-first + Clean Architecture + MVVM**, con el Cubit como ViewModel. Las dependencias apuntan siempre hacia abajo y cada frontera es una interfaz inyectada.
+**Feature-first, organizada por pantalla, + MVVM**, con el Cubit como ViewModel. Las dependencias apuntan siempre hacia abajo y cada pantalla tiene las mismas piezas.
 
 ```mermaid
 flowchart TD
-    subgraph P[presentation]
-        W[Page / Widget] --> C[Cubit + State freezed]
-    end
-    subgraph D[domain · Dart puro]
-        U[UseCase] --> RI[[Repository interface]]
-    end
-    subgraph DA[data]
-        R[RepositoryImpl] --> RDS[RemoteDataSource · Dio]
-        R --> LDS[LocalDataSource · Drift]
-    end
-    C --> U
-    RI -.implementa.- R
-    RDS --> API[(PokéAPI)]
-    LDS --> DB[(SQLite)]
+    V[View / Widget] --> C[Cubit + State]
+    C --> U[[UseCase · clase abstracta]]
+    R[Repository<br/>implementa el UseCase] -.implementa.- U
+    R --> API[ApiClient · Dio]
+    R --> DB[(AppDatabase · Drift)]
+    API --> NET[(PokéAPI)]
 ```
 
 ### Reglas de capas
 
-- `domain` no importa Flutter, Dio ni Drift: entidades, interfaces y casos de uso.
-- `data` es el único lugar que conoce Dio y Drift; sus datasources lanzan solo `AppException`.
-- `presentation` solo conoce casos de uso y estados; los widgets no tienen lógica, delegan en el Cubit.
-- Los repositorios son los únicos con `try/catch`: traducen excepciones a `Failure`, reportan y aplican la política de caché.
+- Cada pantalla vive en `features/{feature}/screens/{screen}/` con `models`, `cubit`, `use_case`, `repository`, `view` y `widgets`.
+- El **caso de uso es una clase abstracta** y el **repositorio la implementa**: no hay capas `domain` y `data` separadas, ni DTOs, entidades ni mappers. Los modelos se parsean directo del JSON (`fromApi`) y se serializan con `json_serializable`.
+- El repositorio es el único que conoce `ApiClient` (Dio) y la base de datos (Drift), y es donde vive la política de caché.
+- La vista solo conoce el Cubit y su estado (`Equatable`); los widgets no tienen lógica, delegan en el Cubit.
+- Lo que comparten varias pantallas de una feature va en `flow_state/` (favoritos), `models/`, `widgets/` y `utils/` de la feature; lo transversal, en `config/`, `shared/`, `utils/` y `widgets/`.
+- Las rutas de cada feature viven en `navigation/` y `config/router` las compone.
 
 ### Modelo de errores
 
-Dos niveles, para que ninguna excepción cruce a la UI:
+`ApiClient` nunca lanza: convierte los errores de transporte y de parseo en un `Failure` y los reporta. Los repositorios solo ramifican sobre un `Result<T>`.
 
 ```mermaid
 flowchart LR
-    DIO[DioException / Drift error] -->|datasource| AE[AppException<br/>Network · Server · NotFound · Cache · Parsing]
-    AE -->|repository| F[Failure<br/>Network · Server · NotFound · Cache · Unknown]
+    DIO[DioException / payload inválido] -->|ApiClient| F[Failure<br/>Network · Server · NotFound · Cache · Unknown]
+    DBE[Error de Drift] -->|repository| F
     F --> RES[Result&lt;T&gt;]
     RES --> CUBIT[Cubit] --> UI[switch exhaustivo en la UI]
 ```
@@ -218,9 +212,9 @@ flowchart LR
 sequenceDiagram
     participant UI
     participant Cubit
-    participant Repo as RepositoryImpl
-    participant Net as Remote (Dio)
-    participant DB as Local (Drift)
+    participant Repo as PokedexRepository
+    participant Net as ApiClient (Dio)
+    participant DB as AppDatabase (Drift)
     UI->>Cubit: loadMore()
     Cubit->>Repo: getPage(offset, limit)
     Repo->>Net: GET /pokemon?limit&offset
@@ -238,30 +232,39 @@ sequenceDiagram
 
 ### Inyección de dependencias
 
-`get_it` + `injectable` registran datasources, repositorios, casos de uso y cubits contra sus interfaces. Los cubits de lista, favoritos, búsqueda y tema viven **por encima del router**, así que la paginación, el scroll y los filtros sobreviven a la navegación.
+`get_it` + `injectable` registran repositorios (contra su caso de uso) y cubits. Los cubits de lista, favoritos, búsqueda y tema viven **por encima del router**, así que la paginación, el scroll y los filtros sobreviven a la navegación.
 
 ### Estructura del proyecto
 
 ```
 lib/
-├── main.dart / bootstrap.dart      arranque, handlers globales de errores, carga del tema
-├── app/                            MaterialApp.router, rutas, scroll behavior
-├── core/
-│   ├── config/                     AppConfig (dart-define con defaults)
-│   ├── di/                         get_it + injectable
-│   ├── error/                      AppException (data) · Failure (domain/UI) · Result<T>
-│   ├── network/                    Dio, conversión de errores y ConnectivityService
-│   ├── database/                   Drift: tablas y migraciones
-│   ├── observability/              ErrorReporter, BlocObserver
-│   └── ui/                         tema, breakpoints, paleta desde imagen, widgets compartidos
-├── features/
-│   ├── pokemon/
-│   │   ├── domain/                 entidades, filtros, repositorios (interfaces), casos de uso
-│   │   ├── data/                   DTOs, mappers, datasources remoto/local, repositorios, CachedResource
-│   │   └── presentation/           cubits + states, páginas, widgets
-│   └── settings/                   preferencia de tema (domain · data · presentation)
-└── l10n/                           ARB en / es
-test/                               espejo de lib/ + helpers y fakes
+├── main.dart                       punto de entrada
+└── src/
+    ├── config/                     arranque y piezas transversales
+    │   ├── app/                    MaterialApp.router y scroll behavior
+    │   ├── database/               Drift: tablas y migraciones
+    │   ├── di/                     get_it + injectable
+    │   ├── http_client/            ApiClient (Dio → Failure), logs y ConnectivityService
+    │   ├── observability/          ErrorReporter, BlocObserver
+    │   ├── router/                 compone las rutas de cada feature
+    │   ├── theme/                  tokens, colores por tipo y ThemeData
+    │   ├── app_config.dart         dart-define con defaults
+    │   └── bootstrap.dart          handlers globales de errores, carga del tema
+    ├── features/
+    │   ├── pokemon/
+    │   │   ├── flow_state/         favoritos (compartido entre pantallas)
+    │   │   ├── navigation/         rutas de la feature
+    │   │   ├── models/ utils/ widgets/   lo que usan varias pantallas
+    │   │   └── screens/
+    │   │       ├── pokedex/        lista, búsqueda y filtros
+    │   │       └── detail/         detalle, especie y evolución
+    │   │           (cada una: models · cubit · use_case · repository · view · widgets)
+    │   └── settings/screens/theme/ preferencia de tema
+    ├── l10n/                       ARB en / es
+    ├── shared/                     Failure/Result, CachedResource, Fetched
+    ├── utils/                      breakpoints, paleta desde imagen
+    └── widgets/                    widgets compartidos (error, vacío, skeleton)
+test/                               espejo de lib/src + helpers y fakes
 docs/                               specs, plan por fases, reglas de código, capturas
 ```
 
@@ -347,7 +350,7 @@ Detalles que evitan bugs clásicos:
 
 - El layout se decide con `LayoutBuilder` (ancho disponible), no con la plataforma. Una sola `PokedexPage` sirve `/` y `/pokemon/:id`.
 - En el detalle, el panel hero pasa a scroll en pantallas bajas para evitar overflow en landscape.
-- **Tema**: `ColorScheme.fromSeed` claro/oscuro, tipografía Poppins y colores por tipo en `core/ui/theme`. Las cards usan `ColorScheme.fromImageProvider` sobre el arte (memoizado por URL y brillo).
+- **Tema**: `ColorScheme.fromSeed` claro/oscuro, tipografía Poppins y colores por tipo en `config/theme`. Las cards usan `ColorScheme.fromImageProvider` sobre el arte (memoizado por URL y brillo).
 - Animaciones: fade y desplazamiento de entrada en cada card, hover en desktop, skeletons animados propios.
 - Sin colores, spacing ni textos sueltos en los widgets: tokens de tema y ARB.
 
@@ -362,7 +365,7 @@ Detalles que evitan bugs clásicos:
 | HTTP         | `dio`                           | Timeouts, interceptors y adapter reemplazable en tests                                |
 | Red          | `connectivity_plus`             | Aviso de que volvió la conexión para recargar solo                                    |
 | DI           | `get_it` + `injectable`         | Inyección contra interfaces sin boilerplate manual                                    |
-| Modelos      | `freezed` + `json_serializable` | Estados y DTOs inmutables, uniones exhaustivas                                        |
+| Modelos      | `json_serializable` + `equatable` | Modelos y estados inmutables con igualdad por valor; los estados con variantes son `sealed` |
 | Navegación   | `go_router`                     | URLs profundas en web                                                                 |
 | Imágenes     | `cached_network_image`          | Caché en disco en mobile y placeholder/fallback                                       |
 | Lint         | `very_good_analysis`            | Reglas estrictas y consistentes                                                       |
@@ -376,7 +379,8 @@ Detalles que evitan bugs clásicos:
 | Búsqueda sobre lo ya descargado, con debounce de 500 ms        | Descargar el catálogo completo o buscar contra la API | PokéAPI no tiene búsqueda; así no hay requests extra, es instantánea y funciona offline. A cambio, solo encuentra lo ya cargado |
 | El resultado del request manda; `connectivity_plus` solo avisa | Decidir el estado offline con el plugin               | El plugin dice que hay red, no que la API responde; se usa solo para recuperarse al volver la conexión                          |
 | Master-detail por ancho en una sola página                     | Router con shells anidados                            | Menos acoplamiento y el mismo árbol para todos los tamaños                                                                      |
-| `PokemonSummary` y `PokemonDetail` separados                   | Una entidad con campos nulos                          | Evita `!` y estados imposibles                                                                                                  |
+| `PokemonSummaryModel` y `PokemonDetailModel` separados         | Un modelo con campos nulos                            | Evita `!` y estados imposibles                                                                                                  |
+| El repositorio implementa el caso de uso                       | Capas `domain` y `data` con DTOs, entidades y mappers | Menos archivos por pantalla y el mismo flujo; la política de caché sigue en un solo lugar testeable                            |
 | Favoritos y tipo como filtros excluyentes                      | Combinarlos                                           | Un único criterio visible a la vez, más fácil de entender                                                                       |
 
 ---
@@ -397,7 +401,7 @@ La lista no trae imágenes: se arma la URL del arte oficial desde el `id`, sin r
 
 ## ✅ Calidad, tests y CI
 
-- **192 tests** (`flutter test`) con `mocktail`; el análisis estático (`flutter analyze`) corre sin issues.
+- **183 tests** (`flutter test`) con `mocktail`; el análisis estático (`flutter analyze`) corre sin issues.
 - Hay tests de regresión para cada bug de layout corregido (overflow en landscape, barra de búsqueda a ancho completo, vistas de error/vacío con scroll).
 - Un `flutter_test_config.dart` global anula la extracción de paleta de imágenes para que los tests sean determinísticos.
 - Detalle de qué se testea y por qué en la [pregunta 7](#7-testing).
@@ -464,16 +468,15 @@ Dejar esto por escrito es parte del método: la IA acelera, pero hay que auditar
 
 ### 1. Arquitectura y escalabilidad
 
-**Feature-first + Clean Architecture + MVVM**, con el Cubit como ViewModel:
+**Feature-first por pantalla + MVVM**, con el Cubit como ViewModel:
 
-`Page/Widget → Cubit → UseCase → Repository (interfaz) → RepositoryImpl → RemoteDataSource | LocalDataSource`
+`View → Cubit → UseCase (abstracta) → Repository (implementa el UseCase) → ApiClient (Dio) | AppDatabase (Drift)`
 
-- `domain` es Dart puro (sin Flutter, Dio ni Drift): entidades, interfaz del repositorio y casos de uso.
-- `data` implementa esa interfaz y es el único lugar que conoce Dio y Drift.
-- `presentation` solo conoce casos de uso y estados.
-- Las dependencias van siempre hacia abajo y se inyectan con `get_it`/`injectable` contra interfaces.
+- Cada pantalla tiene sus `models`, `cubit`, `use_case`, `repository`, `view` y `widgets`.
+- El repositorio es el único que conoce Dio y Drift, y el Cubit solo conoce el caso de uso.
+- Las dependencias van siempre hacia abajo y se inyectan con `get_it`/`injectable` contra el caso de uso abstracto.
 
-Para escalar a un producto real, una feature nueva es una carpeta nueva con las mismas tres capas, sin tocar `core`. Cambiar Drift o Dio, o agregar un tercer origen de datos, afecta solo a `data`. Para Web no hay `dart:io` fuera de la conexión de base de datos, que se resuelve con `drift_flutter` (nativo o wasm según plataforma).
+Para escalar a un producto real, una feature nueva es una carpeta nueva con las mismas piezas por pantalla, sin tocar `config`. Cambiar Drift o Dio, o agregar un tercer origen de datos, afecta solo a los repositorios. Para Web no hay `dart:io` fuera de la conexión de base de datos, que se resuelve con `drift_flutter` (nativo o wasm según plataforma).
 
 ### 2. Trade-offs por el timebox de 1 día
 
@@ -487,15 +490,15 @@ Para escalar a un producto real, una feature nueva es una carpeta nueva con las 
 
 ### 3. Gestión de estado y side-effects
 
-Flujo: la UI observa un `State` inmutable (`freezed`) del Cubit; las acciones del usuario llaman métodos del Cubit; el Cubit llama a un caso de uso y emite estados.
+Flujo: la UI observa un `State` inmutable (`Equatable`) del Cubit; las acciones del usuario llaman métodos del Cubit; el Cubit llama a un caso de uso y emite estados.
 
 - Los widgets no tienen lógica: reciben callbacks que delegan al Cubit.
 - El Cubit solo ve `Result<T>` con un `Failure` tipado; nunca excepciones ni Dio/Drift.
-- **Los side-effects están aislados en `data`.** Los datasources lanzan solo `AppException`; el repositorio es el único con `try/catch`, mapea a `Failure`, reporta con `ErrorReporter` y decide la política de caché.
+- **Los side-effects están aislados en el repositorio.** `ApiClient` nunca lanza (devuelve un `Failure`); el repositorio es el único con `try/catch` sobre Drift, reporta con `ErrorReporter` y decide la política de caché.
 - El Cubit evita requests duplicados, deriva el `offset` de los ítems cargados, conserva la lista si falla una página posterior y no emite si ya fue cerrado.
 - El Cubit de la lista vive por encima del router: la paginación y el scroll sobreviven a la navegación.
 
-El acoplamiento se evita con interfaces inyectadas en cada frontera (repositorio, datasources, reporter), lo que permite testear cada capa con la inmediata inferior simulada.
+El acoplamiento se evita con el caso de uso abstracto como frontera y `ApiClient`, la base y el reporter inyectados, lo que permite testear el repositorio con una base en memoria y un adapter HTTP falso.
 
 ### 4. Offline y caché
 
@@ -544,24 +547,24 @@ El acoplamiento se evita con interfaces inyectadas en cada frontera (repositorio
 
 ### 6. Calidad: tres decisiones de código limpio
 
-1. **Errores tipados en vez de `catch (_)`.** `AppException` (solo `data`) → `Failure` (domain/UI) → `Result<T>`. La UI mapea con un `switch` exhaustivo ([`error_view.dart`](lib/core/ui/widgets/error_view.dart)); si se agrega un `Failure` nuevo el compilador marca los lugares a cubrir.
-2. **Estado inmutable y modelado explícito.** `PokemonListState` (`freezed`) separa `failure` (no hay nada que mostrar) de `loadMoreFailure` (hay lista y falló la siguiente página), así no se pierde contenido ante un error parcial ([`pokemon_list_state.dart`](lib/features/pokemon/presentation/cubit/pokemon_list_state.dart)).
-3. **Cero valores de UI sueltos.** Colores, tipografía, spacing y radios viven en `core/ui/theme` (con `ThemeExtension` para lo que no entra en `ColorScheme`) y los textos en ARB; los widgets usan tokens ([`app_theme.dart`](lib/core/ui/theme/app_theme.dart)).
+1. **Errores tipados en vez de `catch (_)`.** `ApiClient` y los repositorios convierten todo en un `Failure` tipado dentro de un `Result<T>`. La UI mapea con un `switch` exhaustivo ([`error_view.dart`](lib/src/widgets/error_view.dart)); si se agrega un `Failure` nuevo el compilador marca los lugares a cubrir.
+2. **Estado inmutable y modelado explícito.** `PokemonListState` (`Equatable`) separa `failure` (no hay nada que mostrar) de `loadMoreFailure` (hay lista y falló la siguiente página), así no se pierde contenido ante un error parcial ([`pokemon_list_state.dart`](lib/src/features/pokemon/screens/pokedex/cubit/pokemon_list_state.dart)).
+3. **Cero valores de UI sueltos.** Colores, tipografía, spacing y radios viven en `config/theme` (con `ThemeExtension` para lo que no entra en `ColorScheme`) y los textos en ARB; los widgets usan tokens ([`app_theme.dart`](lib/src/config/theme/app_theme.dart)).
 
-Además: `AppConfig` con defaults para que `flutter run` funcione sin parámetros ([`app_config.dart`](lib/core/config/app_config.dart)) y `very_good_analysis` como lint.
+Además: `AppConfig` con defaults para que `flutter run` funcione sin parámetros ([`app_config.dart`](lib/src/config/app_config.dart)) y `very_good_analysis` como lint.
 
 ### 7. Testing
 
-**192 tests** sobre código no generado.
+**183 tests** sobre código no generado.
 
 | Qué                     | Por qué                                                                                                                                                                                                                                  |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PokemonRepositoryImpl` | Es donde vive la política de caché: remoto OK, fallback por ventana, sin datos, 404, TTL, remoto gana, fallo de escritura/lectura de caché                                                                                               |
+| Repositorios            | Es donde vive la política de caché, probada con una base en memoria y un adapter HTTP falso: remoto OK, fallback por ventana, sin datos, 404, TTL, remoto gana, fallo de escritura/lectura de caché, límite de tiempo de lectura          |
 | Cubits                  | Paginación, no duplicar requests, error en `loadMore` conserva ítems, refresh, retry, errores de actualización y de paginación separados, recuperación al volver la conexión (sin perder páginas ni duplicar requests), cierre del cubit |
-| Datasources             | DAO Drift en memoria (rango por posición, upsert, clear) y Dio con adapter falso (params, 404/500, payload inválido)                                                                                                                     |
-| DTOs y mappers          | Round-trip JSON, extracción de id desde la URL, fallbacks de imagen; también verificados contra respuestas reales de la API                                                                                                              |
+| `ApiClient`             | Parámetros, 404/500, caídas de red y payload inválido convertidos en `Failure`                                                                                                                                                           |
+| Modelos                 | Parseo desde el JSON de la API, round-trip JSON, extracción de id desde la URL, fallbacks de imagen                                                                                                                                      |
 | Búsqueda y favoritos    | Filtro puro por nombre/número/tipo, `PokemonSearchCubit` (debounce, ráfagas de teclas con una sola búsqueda, solo lo descargado, tipo cacheado, favoritos sin red, fallo y reintento), favoritos en Drift                                |
-| Especie y evoluciones   | Mappers contra payloads reales, política de caché compartida, cadena que falla sin romper el texto, layouts lineal y en abanico                                                                                                          |
+| Especie y evoluciones   | Modelos contra payloads reales, política de caché compartida, cadena que falla sin romper el texto, layouts lineal y en abanico                                                                                                          |
 | Widgets                 | loading/error/empty/success, banner offline, layouts a 360 / 740×360 / 820 / 1440 px sin overflow, master-detail, deep links, id inválido, botón atrás, redimensionar de desktop a phone                                                 |
 
 **Qué agregaría primero**, en orden:
@@ -586,4 +589,4 @@ Primero lo que da más confianza en lo que ya existe y después las funciones nu
 2. **Imágenes offline en web con caché limitada y versionada.** Hoy dependen de la caché HTTP del navegador y no hay garantía de que sigan disponibles. Cómo: un service worker que precachee el arte de lo ya visto con un tope de tamaño y un número de versión para invalidarlo.
 3. **Medir lo que hoy solo se loguea.** Cómo: reemplazar `ErrorReporter` por Crashlytics o Sentry y agregar métricas de latencia y de errores de persistencia. En los repositorios, registrar cuándo se reutiliza un dato vigente, cuándo falta o venció y cuándo se recurre a datos guardados porque falló el remoto; `isFromCache` por sí solo no alcanza, porque un detalle vigente leído de caché sale como no cacheado.
 4. **Búsqueda sobre todos los Pokémon.** Hoy solo cubre los ya cargados. Cómo: un índice local liviano con nombre e id (~12 KB con gzip), descargado una vez en segundo plano y guardado en `json_cache` con el mismo TTL que el resto.
-5. **Matchups de tipos.** Cómo: ampliar el mapper de `/type/{name}` para guardar `damage_relations`, hoy solo se guardan los ids, y mostrar fortalezas y debilidades en el detalle.
+5. **Matchups de tipos.** Cómo: ampliar el parseo de `/type/{name}` para guardar `damage_relations`, hoy solo se guardan los ids, y mostrar fortalezas y debilidades en el detalle.
